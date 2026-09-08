@@ -7,14 +7,11 @@
 // @match        https://www.netflix.com/*
 // @namespace https://greasyfork.org/users/154233
 // ==/UserScript==
- 
 (function() {
     // The recommendation cards we want to modify are not necessarily on the page when the script runs,
     // so we need to account for a few different scenarios of either finding them immediately or
     // watching for them to be added to the page. Different classnames are also used depending whether
     // the target is a More Like This or a Collection.
- 
- 
     function addButton(titleCardContainer) {
         let metaWrapper = titleCardContainer.querySelector('.titleCard--metadataWrapper');
         let trackContent = metaWrapper.querySelector('.ptrack-content');
@@ -40,7 +37,7 @@
         });
         metaWrapper.insertBefore(moreInfoBtn, metaWrapper.querySelector('.titleCard-synopsis'));
     }
- 
+
     const sectionObserver = new MutationObserver((mutationList) => {
         mutationList.forEach((mutation) => {
             mutation.addedNodes.forEach((added) => {
@@ -57,34 +54,33 @@
             sectionObserver.observe(target, { subtree: true, childList: true });
         });
     }
- 
+
     const detailObserver = new MutationObserver((mutationList) => {
         mutationList.forEach((mutation) => {
             mutation.addedNodes.forEach((infoAdded) => {
-                if (infoAdded.classList?.contains('section-container') || infoAdded.classList?.contains('ptrack-container')) {
+                if (infoAdded.classList?.contains('section-container') || infoAdded.classList?.contains('titleGroup--wrapper')) {
                     addButtons([infoAdded]);
                 }
             });
         });
     });
- 
-    // Once the modal is on the page, it may or may not already contain the recommendation sections, so we either
-    // add the buttons immediately or watch for the sections to be added.
+
+    // Once the modal is on the page, it may or may not already contain the recommendation sections, so we both
+    // add the buttons immediately to any sections already there, and watch for more sections to be added.
     function addOrObserve(target) {
-        let sectionContainers = target.querySelectorAll('.section-container,.titleGroup--container');
+        let sectionContainers = target.querySelectorAll('.section-container,.titleGroup--wrapper');
         if (sectionContainers.length > 0) {
             addButtons(sectionContainers);
-        } else {
-            detailObserver.observe(target, { subtree: true, childList: true });
         }
+        detailObserver.observe(target, { subtree: true, childList: true });
     }
- 
+
     // The modal may be on the page already; if so, we can operate on it immediately.
     let detailModal = document.querySelector('.detail-modal-container');
     if (detailModal) {
         addOrObserve(detailModal);
     }
- 
+
     // Watch from the top-level container for the modal to be added. We still want this
     // even if it was initially on the page because it can be closed and opened again.
     const appObserver = new MutationObserver((mutationList) => {
