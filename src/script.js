@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Netflix Recommendation Explorer
-// @version      0.2
+// @version      0.3
 // @description  Add a "More Info" button to Netflix "More Like This" and Collections recommendations
 // @author       Kevin Shay @kshay
 // @grant        none
